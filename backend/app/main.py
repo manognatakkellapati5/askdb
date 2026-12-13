@@ -5,12 +5,14 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.engine import make_url
 
-from backend.app.api.dependencies import dispose_cached_engines
+from backend.app.api.dependencies import dispose_cached_engines, get_app_settings
 from backend.app.api.routes import router
 from backend.app.core.config import get_settings
 from backend.app.core.executor import (
@@ -22,12 +24,32 @@ from backend.app.core.llm import LLMProviderError
 from backend.app.core.pipeline import SQLValidationRejectedError
 from backend.app.core.prompt_builder import PromptBuilderError
 from backend.app.core.schema_introspect import SchemaIntrospectionError
+from data.seed import seed_database
 
 logger = logging.getLogger(__name__)
 
 
+def _ensure_demo_database(database_url: str) -> None:
+    """Seed the demo SQLite database on startup if the target file is missing or empty."""
+    url = make_url(database_url)
+    if url.get_backend_name() != "sqlite":
+        return
+    if not url.database or url.database == ":memory:":
+        return
+
+    db_path = Path(url.database)
+    if db_path.exists() and db_path.stat().st_size > 0:
+        return
+
+    logger.info("SQLite database missing at %s; seeding demo e-commerce data.", db_path)
+    seed_database(database_url)
+
+
 @asynccontextmanager
-async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings_provider = app.dependency_overrides.get(get_app_settings, get_settings)
+    settings = settings_provider()
+    _ensure_demo_database(settings.database_url)
     yield
     dispose_cached_engines()
 

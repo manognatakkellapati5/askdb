@@ -280,3 +280,43 @@ def test_api_post_query_handles_llm_error_and_timeout_cleanly(
     assert timeout_resp.status_code == 504
     assert "exceeded the" in timeout_resp.json()["detail"]
     assert "Traceback" not in timeout_resp.text
+
+
+def test_app_startup_auto_seeds_missing_sqlite_database(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify FastAPI startup creates and seeds a missing SQLite database automatically."""
+    fresh_db = tmp_path / "ephemeral" / "askdb_demo.db"
+    assert not fresh_db.exists()
+
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{fresh_db.as_posix()}")
+    get_settings.cache_clear()
+
+    app = create_app()
+    with TestClient(app) as client:
+        assert fresh_db.exists()
+        assert fresh_db.stat().st_size > 0
+        health = client.get("/health")
+        assert health.status_code == 200
+        assert health.json() == {"status": "ok", "database": "ok"}
+
+        schema_resp = client.get("/schema")
+        assert schema_resp.status_code == 200
+        table_names = {t["name"] for t in schema_resp.json()["tables"]}
+        assert "orders" in table_names
+
+
+def test_cors_origins_normalizes_trailing_slashes_and_empty_fallback() -> None:
+    """Verify CORS_ORIGINS strips trailing slashes and falls back when empty."""
+    custom = Settings(cors_origins="https://askdb.onrender.com/, http://localhost:5173/ ")
+    assert custom.cors_origins_list == [
+        "https://askdb.onrender.com",
+        "http://localhost:5173",
+    ]
+
+    empty = Settings(cors_origins="   ")
+    assert empty.cors_origins_list == [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]

@@ -45,8 +45,13 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Parse comma-separated CORS origins into a clean list."""
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        """Parse comma-separated CORS origins, falling back to local Vite URLs when empty."""
+        parsed = [
+            origin.strip().rstrip("/")
+            for origin in self.cors_origins.split(",")
+            if origin.strip().rstrip("/")
+        ]
+        return parsed or ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 
 @lru_cache(maxsize=1)

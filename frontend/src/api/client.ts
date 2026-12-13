@@ -1,9 +1,15 @@
 import { ApiErrorPayload, AskDbApiError, QueryResponse } from "../types/api";
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(
-  /\/+$/,
-  ""
-);
+const rawBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE_URL = (rawBaseUrl || "http://127.0.0.1:8000").replace(/\/+$/, "");
+
+export async function warmUpBackend(): Promise<void> {
+  try {
+    await fetch(`${API_BASE_URL}/health`, { method: "GET" });
+  } catch {
+    // Non-blocking background wake-up ping for Render free-tier cold starts.
+  }
+}
 
 export async function runNaturalLanguageQuery(question: string): Promise<QueryResponse> {
   let response: Response;

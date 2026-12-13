@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { runNaturalLanguageQuery } from "./api/client";
+import { useEffect, useState } from "react";
+import { runNaturalLanguageQuery, warmUpBackend } from "./api/client";
 import { ChartPanel } from "./components/ChartPanel";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { QueryBox } from "./components/QueryBox";
@@ -30,6 +30,10 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<QueryResponse | null>(null);
   const [error, setError] = useState<AskDbApiError | null>(null);
+
+  useEffect(() => {
+    void warmUpBackend();
+  }, []);
 
   const handleRunQuery = async (targetQuestion: string) => {
     setLoading(true);

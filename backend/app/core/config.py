@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     gemini_model: str = Field(default="gemini-2.5-flash")
     query_timeout_seconds: float = Field(default=10.0, gt=0.0, le=300.0)
     max_result_rows: int = Field(default=1000, ge=1, le=10000)
+    cors_origins: str = Field(default="http://localhost:5173,http://127.0.0.1:5173")
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """Parse comma-separated CORS origins into a clean list."""
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache(maxsize=1)

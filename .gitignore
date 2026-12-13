@@ -9,3 +9,5 @@ data/*.db
 data/*.sqlite
 data/*.sqlite3
 *.egg-info/
+frontend/node_modules/
+frontend/dist/

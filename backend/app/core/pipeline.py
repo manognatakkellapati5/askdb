@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 from sqlalchemy import Engine
 
+from backend.app.core.chart_selector import ChartRecommendation, select_chart
 from backend.app.core.executor import CellValue, execute_validated_sql
 from backend.app.core.llm import LLMProvider
 from backend.app.core.prompt_builder import build_prompt
@@ -30,6 +31,7 @@ class QueryPipelineResult(BaseModel):
     rows: list[dict[str, CellValue]] = Field(default_factory=list)
     row_count: int = 0
     execution_time_ms: float = 0.0
+    chart: ChartRecommendation
 
 
 def run_query_pipeline(
@@ -43,8 +45,9 @@ def run_query_pipeline(
     max_rows: int = 1000,
 ) -> QueryPipelineResult:
     """Execute question -> prompt -> LLM -> validate -> read-only execute."""
+    cleaned_question = question.strip()
     schema = get_schema(schema_engine, sample_rows=sample_rows)
-    built_prompt = build_prompt(question, schema)
+    built_prompt = build_prompt(cleaned_question, schema)
     raw_sql = llm_provider.generate_sql(
         built_prompt.user_prompt,
         system_prompt=built_prompt.system_prompt,
@@ -64,11 +67,17 @@ def run_query_pipeline(
         timeout_seconds=timeout_seconds,
         max_rows=max_rows,
     )
+    chart = select_chart(
+        exec_result.columns,
+        exec_result.rows,
+        title=cleaned_question,
+    )
     return QueryPipelineResult(
-        question=question.strip(),
+        question=cleaned_question,
         sql=validation.sanitized_sql,
         columns=exec_result.columns,
         rows=exec_result.rows,
         row_count=exec_result.row_count,
         execution_time_ms=exec_result.execution_time_ms,
+        chart=chart,
     )

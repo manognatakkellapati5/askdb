@@ -225,6 +225,9 @@ def test_api_post_query_end_to_end_with_mocked_llm(
     assert body["row_count"] == 8
     assert len(body["rows"]) == 8
     assert body["execution_time_ms"] >= 0.0
+    assert body["chart"]["chart_type"] == "bar"
+    assert body["chart"]["x_column"] == "category"
+    assert body["chart"]["y_column"] == "product_count"
     assert len(llm.prompts_seen) == 1
     assert "CREATE TABLE categories (" in (llm.prompts_seen[0][1] or "")
 

@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     llm_provider: str = Field(default="gemini")
     gemini_api_key: str = Field(default="")
     gemini_model: str = Field(default="gemini-2.5-flash")
+    query_timeout_seconds: float = Field(default=10.0, gt=0.0, le=300.0)
+    max_result_rows: int = Field(default=1000, ge=1, le=10000)
 
 
 @lru_cache(maxsize=1)

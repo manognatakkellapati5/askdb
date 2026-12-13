@@ -46,21 +46,21 @@ function highlightSqlTokens(sql: string) {
   return parts.map((token, idx) => {
     if (token.startsWith("'") && token.endsWith("'")) {
       return (
-        <span key={idx} className="text-teal-600">
+        <span key={idx} className="text-[#8B4513]">
           {token}
         </span>
       );
     }
     if (/^\d+(?:\.\d+)?$/.test(token)) {
       return (
-        <span key={idx} className="font-medium text-indigo-500">
+        <span key={idx} className="font-medium text-[#9A5B25]">
           {token}
         </span>
       );
     }
     if (SQL_KEYWORDS.has(token.toUpperCase())) {
       return (
-        <span key={idx} className="font-semibold text-[#6C63FF]">
+        <span key={idx} className="font-semibold text-[#C86D2D]">
           {token.toUpperCase()}
         </span>
       );
@@ -84,13 +84,13 @@ export function SqlViewer({ sql, executionTimeMs }: SqlViewerProps) {
   };
 
   return (
-    <div className="aurora-glass-card rounded-2xl px-5 py-3.5">
+    <div className="editorial-card rounded-2xl px-5 py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 transition hover:text-[#6C63FF]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#221C18] transition hover:text-[#C86D2D]"
         >
           <svg
             aria-hidden="true"
@@ -98,26 +98,26 @@ export function SqlViewer({ sql, executionTimeMs }: SqlViewerProps) {
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            className={`h-4 w-4 text-[#6C63FF] transition-transform ${
+            className={`h-4 w-4 text-[#C86D2D] transition-transform ${
               expanded ? "rotate-90" : ""
             }`}
           >
             <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span>Generated SQL</span>
-          <span className="rounded-full bg-[#2DD4BF]/15 px-2.5 py-0.5 text-xs font-medium text-teal-700">
+          <span className="rounded-full border border-[#E5E0D5] bg-[#F4F1EA] px-2.5 py-0.5 text-xs font-medium text-[#221C18]/80">
             Read-only AST Verified
           </span>
         </button>
 
         <div className="flex items-center gap-2.5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="font-mono text-xs font-medium text-[#6B6259]">
             {executionTimeMs.toFixed(1)} ms
           </span>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-[#6C63FF]/50 hover:text-[#6C63FF]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E0D5] bg-[#F4F1EA]/60 px-3 py-1.5 text-xs font-medium text-[#221C18] transition hover:border-[#C86D2D] hover:text-[#C86D2D]"
           >
             <svg
               aria-hidden="true"
@@ -136,7 +136,7 @@ export function SqlViewer({ sql, executionTimeMs }: SqlViewerProps) {
       </div>
 
       {expanded && (
-        <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50/90 p-4 font-mono text-xs leading-relaxed text-slate-800 sm:text-sm">
+        <pre className="mt-3 overflow-x-auto rounded-xl border border-[#E5E0D5] bg-[#F4F1EA]/65 p-4 font-mono text-xs leading-relaxed text-[#221C18] sm:text-sm">
           <code>{highlightSqlTokens(sql)}</code>
         </pre>
       )}

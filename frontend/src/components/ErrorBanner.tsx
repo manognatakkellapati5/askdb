@@ -10,11 +10,11 @@ export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
     return (
       <div
         role="alert"
-        className="aurora-glass-card rounded-2xl border border-amber-300/80 bg-amber-50/90 p-5 shadow-md shadow-amber-900/5"
+        className="editorial-card rounded-2xl border-[#C86D2D]/60 bg-[#FFF9F4] p-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700">
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C86D2D]/15 text-[#C86D2D]">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
@@ -34,15 +34,15 @@ export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
+                <span className="rounded-full bg-[#C86D2D] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
                   Blocked by Safety Layer
                 </span>
-                <h3 className="text-sm font-semibold text-amber-950">
+                <h3 className="text-sm font-semibold text-[#221C18]">
                   Query rejected by AST read-only guardrails
                 </h3>
               </div>
-              <p className="mt-1.5 text-sm text-amber-900">{error.message}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-amber-800 sm:text-sm">
+              <p className="mt-1.5 text-sm text-[#221C18]/85">{error.message}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#6B4A32] sm:text-sm">
                 {error.reasons.map((reason) => (
                   <li key={reason}>{reason}</li>
                 ))}
@@ -54,7 +54,7 @@ export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss error"
-              className="rounded-lg p-1 text-amber-700 transition hover:bg-amber-200/50"
+              className="rounded-lg p-1 text-[#C86D2D] transition hover:bg-[#C86D2D]/10"
             >
               ✕
             </button>
@@ -67,11 +67,11 @@ export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
   return (
     <div
       role="alert"
-      className="aurora-glass-card rounded-2xl border border-rose-200 bg-rose-50/90 p-5"
+      className="editorial-card rounded-2xl border-rose-300 bg-[#FFF7F6] p-5"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-600/10 text-rose-700">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -86,8 +86,8 @@ export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
             </svg>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-rose-950">Unable to run query</h3>
-            <p className="mt-1 text-sm text-rose-800">{error.message}</p>
+            <h3 className="text-sm font-semibold text-[#221C18]">Unable to run query</h3>
+            <p className="mt-1 text-sm text-rose-900/85">{error.message}</p>
           </div>
         </div>
         {onDismiss && (
@@ -95,7 +95,7 @@ export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss error"
-            className="rounded-lg p-1 text-rose-600 transition hover:bg-rose-200/50"
+            className="rounded-lg p-1 text-rose-700 transition hover:bg-rose-200/40"
           >
             ✕
           </button>

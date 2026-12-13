@@ -91,7 +91,7 @@ def test_strip_markdown_fences_handles_sql_and_plain_fences() -> None:
 
 
 def test_gemini_provider_uses_temp_zero_and_strips_fences() -> None:
-    """Verify GeminiProvider calls gemini-2.5-flash at temperature 0 and strips fences."""
+    """Verify GeminiProvider calls gemini-3.5-flash-lite at temperature 0 and strips fences."""
     fake_models = _FakeModels(response_text="```sql\nSELECT COUNT(*) FROM orders;\n```")
     provider = GeminiProvider(
         api_key="test-key",
@@ -99,14 +99,14 @@ def test_gemini_provider_uses_temp_zero_and_strips_fences() -> None:
     )
 
     assert isinstance(provider, LLMProvider)
-    assert provider.model == "gemini-2.5-flash"
+    assert provider.model == "gemini-3.5-flash-lite"
 
     sql = provider.generate_sql("How many orders?", system_prompt="Return one SELECT.")
     assert sql == "SELECT COUNT(*) FROM orders;"
 
     assert len(fake_models.calls) == 1
     call = fake_models.calls[0]
-    assert call["model"] == "gemini-2.5-flash"
+    assert call["model"] == "gemini-3.5-flash-lite"
     assert call["contents"] == "How many orders?"
     config = call["config"]
     assert isinstance(config, types.GenerateContentConfig)
@@ -123,6 +123,19 @@ def test_gemini_provider_requires_api_key_without_injected_client(
 
     with pytest.raises(LLMProviderError, match="GEMINI_API_KEY is not configured"):
         GeminiProvider()
+
+
+def test_settings_strips_quotes_and_whitespace_from_api_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify surrounding whitespace and quotes in GEMINI_API_KEY are stripped."""
+    monkeypatch.setenv("GEMINI_API_KEY", '  "quoted-test-key"  ')
+    monkeypatch.setenv("GEMINI_MODEL", " 'gemini-3.5-flash-lite' ")
+    get_settings.cache_clear()
+
+    settings = get_settings()
+    assert settings.gemini_api_key == "quoted-test-key"
+    assert settings.gemini_model == "gemini-3.5-flash-lite"
 
 
 def test_gemini_provider_wraps_api_errors_cleanly() -> None:
@@ -147,11 +160,12 @@ def test_factory_selects_provider_from_env_var(monkeypatch: pytest.MonkeyPatch) 
     """Verify get_llm_provider selects Gemini by default and validates LLM_PROVIDER."""
     monkeypatch.setenv("GEMINI_API_KEY", "fake-env-key")
     monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
     get_settings.cache_clear()
 
     default_provider = get_llm_provider()
     assert isinstance(default_provider, GeminiProvider)
-    assert default_provider.model == "gemini-2.5-flash"
+    assert default_provider.model == "gemini-3.5-flash-lite"
 
     monkeypatch.setenv("LLM_PROVIDER", "GEMINI")
     get_settings.cache_clear()

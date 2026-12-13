@@ -5,10 +5,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        aurora: {
-          pearl: "#F5F7FA",
-          periwinkle: "#6C63FF",
-          mint: "#2DD4BF",
+        obsidian: {
+          DEFAULT: "#121212",
+          soft: "#1C1917",
+        },
+        sand: {
+          DEFAULT: "#F4F1EA",
+          border: "#E5E0D5",
+        },
+        espresso: {
+          DEFAULT: "#221C18",
+        },
+        copper: {
+          DEFAULT: "#C86D2D",
+          gold: "#E6A15C",
         },
       },
       fontFamily: {

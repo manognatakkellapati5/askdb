@@ -23,7 +23,9 @@ function formatCell(value: CellValue): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "boolean") return value ? "true" : "false";
   if (typeof value === "number") {
-    return Number.isInteger(value) ? value.toLocaleString() : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    return Number.isInteger(value)
+      ? value.toLocaleString()
+      : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
   }
   return String(value);
 }
@@ -60,16 +62,16 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
   };
 
   return (
-    <div className="aurora-glass-card overflow-hidden rounded-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-5 py-4">
+    <div className="editorial-card overflow-hidden rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E0D5] px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <h2 className="text-sm font-semibold text-slate-800 sm:text-base">Query Results</h2>
-          <span className="rounded-full bg-[#6C63FF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#6C63FF]">
+          <h2 className="text-sm font-semibold text-[#221C18] sm:text-base">Query Results</h2>
+          <span className="rounded-full bg-[#C86D2D]/12 px-2.5 py-0.5 text-xs font-semibold text-[#C86D2D]">
             {rowCount.toLocaleString()} {rowCount === 1 ? "row" : "rows"}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+        <div className="flex items-center gap-2 text-xs text-[#6B6259]">
           <label htmlFor="page-size-select">Rows per page:</label>
           <select
             id="page-size-select"
@@ -78,7 +80,7 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
               setPageSize(Number(e.target.value));
               setPage(1);
             }}
-            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus:border-[#6C63FF] focus:outline-none"
+            className="rounded-lg border border-[#E5E0D5] bg-[#F4F1EA]/60 px-2 py-1 text-xs font-medium text-[#221C18] focus:border-[#C86D2D] focus:outline-none"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -88,14 +90,14 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
       </div>
 
       {columns.length === 0 || rows.length === 0 ? (
-        <div className="px-6 py-12 text-center text-sm text-slate-500">
+        <div className="px-6 py-12 text-center text-sm text-[#6B6259]">
           Query returned 0 rows.
         </div>
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200/70 text-left text-sm">
-              <thead className="bg-slate-50/75">
+            <table className="min-w-full divide-y divide-[#E5E0D5] text-left text-sm">
+              <thead className="bg-[#221C18]">
                 <tr>
                   {columns.map((col) => {
                     const isSorted = sortColumn === col;
@@ -103,17 +105,17 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
                       <th
                         key={col}
                         scope="col"
-                        className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#F4F1EA]"
                       >
                         <button
                           type="button"
                           onClick={() => handleSort(col)}
-                          className="inline-flex items-center gap-1.5 transition hover:text-[#6C63FF]"
+                          className="inline-flex items-center gap-1.5 transition hover:text-[#E6A15C]"
                         >
                           <span>{col}</span>
                           <span
                             className={`text-[10px] ${
-                              isSorted ? "text-[#6C63FF]" : "text-slate-300"
+                              isSorted ? "text-[#C86D2D]" : "text-[#F4F1EA]/45"
                             }`}
                           >
                             {isSorted ? (sortDirection === "asc" ? "▲" : "▼") : "⇅"}
@@ -124,11 +126,11 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white/60">
+              <tbody className="divide-y divide-[#E5E0D5]/75 bg-white">
                 {pageRows.map((row, rowIdx) => (
                   <tr
                     key={`${startIndex + rowIdx}`}
-                    className="transition hover:bg-[#6C63FF]/[0.03]"
+                    className="transition even:bg-[#F4F1EA]/45 hover:bg-[#C86D2D]/[0.06]"
                   >
                     {columns.map((col) => {
                       const val = row[col] ?? null;
@@ -136,9 +138,9 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
                       return (
                         <td
                           key={col}
-                          className={`whitespace-nowrap px-4 py-3 text-slate-700 ${
+                          className={`whitespace-nowrap px-4 py-3 text-[#221C18] ${
                             isNumeric ? "font-mono text-xs sm:text-sm" : ""
-                          } ${val === null ? "text-slate-400" : ""}`}
+                          } ${val === null ? "text-[#9CA3AF]" : ""}`}
                         >
                           {formatCell(val)}
                         </td>
@@ -150,7 +152,7 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
             </table>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-5 py-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E0D5] bg-[#F4F1EA]/35 px-5 py-3 text-xs text-[#6B6259]">
             <span>
               Showing {startIndex + 1}–{Math.min(startIndex + pageSize, sortedRows.length)} of{" "}
               {sortedRows.length}
@@ -160,18 +162,18 @@ export function ResultTable({ columns, rows, rowCount }: ResultTableProps) {
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 transition hover:border-[#6C63FF]/50 hover:text-[#6C63FF] disabled:cursor-not-allowed disabled:opacity-45"
+                className="rounded-lg border border-[#E5E0D5] bg-white px-3 py-1.5 font-medium text-[#221C18] transition hover:border-[#C86D2D] hover:text-[#C86D2D] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Previous
               </button>
-              <span className="font-medium text-slate-700">
+              <span className="font-medium text-[#221C18]">
                 Page {safePage} of {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 transition hover:border-[#6C63FF]/50 hover:text-[#6C63FF] disabled:cursor-not-allowed disabled:opacity-45"
+                className="rounded-lg border border-[#E5E0D5] bg-white px-3 py-1.5 font-medium text-[#221C18] transition hover:border-[#C86D2D] hover:text-[#C86D2D] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Next
               </button>

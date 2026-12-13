@@ -14,7 +14,14 @@ from backend.app.core.llm.base import LLMProvider, LLMProviderError, strip_markd
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+
+def _clean_credential(value: str) -> str:
+    cleaned = value.strip()
+    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ('"', "'"):
+        cleaned = cleaned[1:-1].strip()
+    return cleaned
 
 
 class _GenerateResponse(Protocol):
@@ -54,15 +61,18 @@ class GeminiProvider(LLMProvider):
         client: _GenAIClient | None = None,
     ) -> None:
         settings = get_settings()
-        resolved_key = settings.gemini_api_key if api_key is None else api_key
-        resolved_model = (model or settings.gemini_model or DEFAULT_GEMINI_MODEL).strip()
+        raw_key = settings.gemini_api_key if api_key is None else api_key
+        resolved_key = _clean_credential(raw_key)
+        resolved_model = _clean_credential(
+            model or settings.gemini_model or DEFAULT_GEMINI_MODEL
+        )
 
-        if client is None and not resolved_key.strip():
+        if client is None and not resolved_key:
             raise LLMProviderError("GEMINI_API_KEY is not configured.")
 
         self._model = resolved_model
         self._client: _GenAIClient = (
-            client if client is not None else genai.Client(api_key=resolved_key.strip())
+            client if client is not None else genai.Client(api_key=resolved_key)
         )
 
     @property

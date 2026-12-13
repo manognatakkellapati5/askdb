@@ -17,6 +17,9 @@ class Settings(BaseSettings):
 
     database_url: str = Field(default="sqlite:///data/askdb_demo.db")
     schema_sample_rows: int = Field(default=3, ge=0, le=20)
+    llm_provider: str = Field(default="gemini")
+    gemini_api_key: str = Field(default="")
+    gemini_model: str = Field(default="gemini-2.5-flash")
 
 
 @lru_cache(maxsize=1)

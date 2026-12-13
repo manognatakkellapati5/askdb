@@ -5,6 +5,7 @@ description = "AskDB - Natural language Text-to-SQL database interface"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
+    "google-genai>=1.0.0",
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
     "sqlalchemy>=2.0.0",
